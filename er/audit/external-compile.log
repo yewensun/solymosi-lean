@@ -1,0 +1,56 @@
+.lake/geo/GeoUltra.lean:29:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'ER.Project04.descendGT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.moving_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.integer_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.specialGT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.largeRowGT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.mixedLeading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.moving_of_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.NF.numberFieldER_of_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.NF.movingInput_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.numberField_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Project04.numberField_of_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.NumberFieldER.integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem ER.elekes_ronyai : ∀ (d l : ℕ),
+  0 < d →
+    0 < l →
+      ∀ (ε : ℝ),
+        0 < ε →
+          ∃ c,
+            0 < c ∧
+              ∀ (F : MvPolynomial (Fin 2) ℂ),
+                F.totalDegree ≤ d →
+                  ¬((∃ P U V,
+                          ∀ (x y : ℂ),
+                            (MvPolynomial.eval ![x, y]) F =
+                              Polynomial.eval (Polynomial.eval x U + Polynomial.eval y V) P) ∨
+                        ∃ P U V,
+                          ∀ (x y : ℂ),
+                            (MvPolynomial.eval ![x, y]) F =
+                              Polynomial.eval (Polynomial.eval x U * Polynomial.eval y V) P) →
+                    ∀ (K : IntermediateField ℚ ℂ),
+                      FiniteDimensional ℚ ↥K →
+                        Module.finrank ℚ ↥K ≤ l →
+                          ∀ (A B : Finset ℂ),
+                            (∀ a ∈ A, a ∈ K) →
+                              (∀ b ∈ B, b ∈ K) →
+                                0 < A.card →
+                                  A.card = B.card →
+                                    c * ↑A.card ^ (2 - ε) ≤
+                                      ↑(Finset.image (fun z => (MvPolynomial.eval ![z.1, z.2]) F) (A ×ˢ B)).card :=
+fun d l hd hl ε hε => ER.numberFieldER d l hd hl ε hε
+'w823025.w765667' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.numberFieldMovingInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.numberFieldER' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.elekes_ronyai' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.movingInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.integerER' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.integerER_via_moving' depends on axioms: [propext, Classical.choice, Quot.sound]

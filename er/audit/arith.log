@@ -1,0 +1,4 @@
+Lean 4.34.1. Reading proof export
+Export size: 212270 declarations. New: 83890. Starting kernel replay.
+Kernel checked w823025.w765667 : UniformBombieriLang.Statement
+Wrote ArithmeticReplay.olean

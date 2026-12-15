@@ -1,0 +1,37 @@
+Lean 4.34.1, empty base = true
+Replaying 216263 declarations, explicit axioms added: [Quot.sound, Classical.choice, propext]
+Kernel checked Solymosi.diagonal
+Kernel checked Solymosi.solymosi
+Kernel checked Solymosi.nonlinearSum
+Kernel checked Solymosi.linearSum
+Kernel checked Solymosi.product
+Kernel checked Solymosi.sums
+Kernel checked Solymosi.products
+Kernel checked Solymosi.descent
+Kernel checked Solymosi.numberField
+Kernel checked Solymosi.rational
+Kernel checked Solymosi.ruzsa
+Kernel checked Solymosi.integerRuzsa
+Kernel checked Solymosi.Counter.arbitrarily_large
+Kernel checked Solymosi.Counter.counterexample
+Kernel checked Solymosi.Counter.all_sizes
+Kernel checked Solymosi.Counter.violation
+Kernel checked Solymosi.Counter.no_two_set_bound
+Kernel checked ER.elekes_ronyai
+Kernel checked w823025.w765667
+Kernel checked Solymosi.Counter.degree
+Kernel checked Solymosi.Counter.notExceptional
+Kernel checked Solymosi.linear_map_iff
+Kernel checked Solymosi.shifted_map_iff
+Kernel checked Solymosi.solymosi : Targets.Diagonal
+Kernel checked Solymosi.sums : Targets.Sums
+Kernel checked Solymosi.products : Targets.Products
+Kernel checked Solymosi.ruzsa : Targets.Squares
+Kernel checked Solymosi.integerRuzsa : Targets.IntegerSquares
+Kernel checked Solymosi.Counter.arbitrarily_large : Targets.Obstruction
+Kernel checked Solymosi.descent : Targets.Descent
+Kernel checked Solymosi.rational : Targets.Rational
+Kernel checked Solymosi.Counter.degree : Targets.DegreeTwo
+Kernel checked Solymosi.Counter.notExceptional : Targets.Nonexceptional
+Kernel checked Solymosi.linear_map_iff : Targets.LinearForm
+Kernel checked Solymosi.shifted_map_iff : Targets.ShiftedPowers

@@ -1,0 +1,18 @@
+# Lean and Lake output
+.lake/
+*.olean
+*.ilean
+*.olean.*
+*.ir
+*.ir.sig
+
+# Local caches and upstream proof exports
+__pycache__/
+*.py[cod]
+*.ndjson
+*.ndjson.zst
+*.tar.gz
+*.zip
+.DS_Store
+.env
+.env.*

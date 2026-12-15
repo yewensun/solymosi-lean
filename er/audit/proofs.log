@@ -1,0 +1,507 @@
+Dependency audit passed for 6068 declarations (4692 theorem declarations, including generated ones) in 332 modules.
+def ER.NumberFieldER : Prop :=
+∀ (d l : ℕ),
+  0 < d →
+    0 < l →
+      ∀ (ε : ℝ),
+        0 < ε →
+          ∃ c,
+            0 < c ∧
+              ∀ (F : MvPolynomial (Fin 2) ℂ),
+                F.totalDegree ≤ d →
+                  ¬ER.ComplexSpecial F →
+                    ∀ (K : IntermediateField ℚ ℂ),
+                      FiniteDimensional ℚ ↥K →
+                        Module.finrank ℚ ↥K ≤ l →
+                          ∀ (A B : Finset ℂ),
+                            (∀ a ∈ A, a ∈ K) →
+                              (∀ b ∈ B, b ∈ K) →
+                                0 < A.card →
+                                  A.card = B.card →
+                                    c * ↑A.card ^ (2 - ε) ≤
+                                      ↑(Finset.image (fun z => (MvPolynomial.eval ![z.1, z.2]) F) (A ×ˢ B)).card
+def ER.ComplexSpecial : ER.CPoly → Prop :=
+fun H =>
+  (∃ P U V,
+      ∀ (x y : ℂ), (MvPolynomial.eval ![x, y]) H = Polynomial.eval (Polynomial.eval x U + Polynomial.eval y V) P) ∨
+    ∃ P U V, ∀ (x y : ℂ), (MvPolynomial.eval ![x, y]) H = Polynomial.eval (Polynomial.eval x U * Polynomial.eval y V) P
+def ER.NF.MovingInput : Prop :=
+∀ (d : ℕ) (F : ℕ → ER.NF.Poly),
+  ER.NF.GenericFamily d F →
+    (∀ (i : ℕ), MvPolynomial.totalDegree (F i) ≤ d ∧ ¬ER.NF.Special (F i) ∧ ER.NF.Indecomp (F i)) →
+      ER.NF.MovingRows d F ∨
+        (∀ (k : ℕ), 3 ≤ k → ER.NF.MovingGrid d F (2 * k) (k ^ 2)) ∨
+          ∀ (k : ℕ), 3 ≤ k → ER.NF.MovingGrid d F (ER.altP k) (ER.altM k)
+ER.NF.numberFieldER_of_moving (u : UniformBombieriLang.Statement) (input : ER.NF.MovingInput) : ER.NumberFieldER
+ER.fixedGeometry {k : Type} [Field k] [CharZero k] {H : ER.Separated.Biv k} [IsAlgClosed k]
+  (strict : ER.StrictAbsoluteGT) (restrict : ER.RestrictGT) (desc : ER.DescendGT) (spec : ER.SpecialGT)
+  (hn : ¬ER.SpecialOver H) (hi : ER.IndecompOver H) : ER.FixedGeometry H
+'ER.fixedGeometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.NF.numberFieldER_of_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.NF.movingInput_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.NumberFieldER.integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ER.IntegerER : Prop :=
+∀ (d : ℕ) (ε : ℝ),
+  0 < ε →
+    ∃ c,
+      0 < c ∧
+        ∀ (F : ER.Poly),
+          MvPolynomial.totalDegree F ≤ d →
+            ¬ER.Special F →
+              ∀ (A B : Finset ℤ),
+                0 < A.card →
+                  A.card = B.card → c * ↑A.card ^ (2 - ε) ≤ ↑(Finset.image (fun z => ER.table F z.1 z.2) (A ×ˢ B)).card
+def ER.Special : ER.Poly → Prop :=
+fun F =>
+  (∃ P U V,
+      ∀ (x y : ℝ), (MvPolynomial.eval ![x, y]) F = Polynomial.eval (Polynomial.eval x U + Polynomial.eval y V) P) ∨
+    ∃ P U V, ∀ (x y : ℝ), (MvPolynomial.eval ![x, y]) F = Polynomial.eval (Polynomial.eval x U * Polynomial.eval y V) P
+def ER.FamilyInput : Prop :=
+∀ (d : ℕ) (F : ℕ → ER.Poly),
+  ER.GenericFamily d F →
+    (∀ (i : ℕ), MvPolynomial.totalDegree (F i) ≤ d ∧ ¬ER.Special (F i) ∧ ER.Indecomp (F i)) →
+      (∃ C, ∀ᶠ (i : ℕ) in Filter.atTop, ER.RowGeometry (F i) C (d + 2) ∨ ER.RowGeometry (ER.swapPoly (F i)) C (d + 2)) ∨
+        (∀ (k : ℕ),
+            3 ≤ k → ∃ D σ, ∀ᶠ (i : ℕ) in Filter.atTop, ER.GridCase (F i) { p := 2 * k, m := k ^ 2, D := D, σ := σ }) ∨
+          ∀ (k : ℕ),
+            3 ≤ k →
+              ∃ D σ, ∀ᶠ (i : ℕ) in Filter.atTop, ER.GridCase (F i) { p := ER.altP k, m := ER.altM k, D := D, σ := σ }
+def ER.GeometricDichotomy : Prop :=
+∀ (d : ℕ) (δ : ℝ),
+  0 < δ →
+    δ ≤ 1 →
+      ∃ C σ shapes,
+        (∀ z ∈ shapes, 2 * ↑z.p < ↑z.m * δ) ∧
+          ∀ (F : ER.Poly),
+            MvPolynomial.totalDegree F ≤ d →
+              ¬ER.Special F →
+                ER.Indecomp F →
+                  ER.RowGeometry F C σ ∨
+                    ER.RowGeometry (ER.swapPoly F) C σ ∨
+                      ∀ (A B : Finset ℤ),
+                        0 < A.card →
+                          A.card = B.card →
+                            ER.Clean F A B →
+                              ER.Clean (ER.swapPoly F) B A →
+                                ∃ z ∈ shapes,
+                                  Nonempty (ER.Chart F A B z.p z.m z.D z.σ) ∨
+                                    Nonempty (ER.Chart (ER.swapPoly F) B A z.p z.m z.D z.σ)
+ER.integerER_of_families (u : UniformBombieriLang.Statement) (input : ER.FamilyInput) : ER.IntegerER
+ER.integerER_of_geometry (u : UniformBombieriLang.Statement) (geometry : ER.GeometricDichotomy) : ER.IntegerER
+ER.network_threshold (u : UniformBombieriLang.Statement) (ε : ℝ) (hε : 0 < ε) (p m D σ : ℕ) (hpm : 2 * ↑p < ↑m * ε) :
+  ∃ n₀,
+    ∀ (F : ER.Poly) (A B : Finset ℤ),
+      n₀ ≤ A.card → A.card = B.card → ∀ (a : ER.NetworkData F A B p m D σ), ↑A.card ^ (2 - ε) ≤ ↑(ER.imageSize F A B)
+ER.row_quadratic (u : UniformBombieriLang.Statement) (F : ER.Poly) (hf : ¬ER.Special F) (C σ : ℕ)
+  (hg : ER.RowGeometry F C σ) (A B : Finset ℤ) (hAB : A.card = B.card) (hn : 0 < A.card)
+  (hd : 2 * MvPolynomial.totalDegree F ≤ A.card) :
+  A.card ^ 2 ≤
+    4 * (C * MvPolynomial.totalDegree F + ack 23 (σ + 1)) * (Finset.image (fun p => ER.table F p.1 p.2) (A ×ˢ B)).card
+'ER.integerER_of_families' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.integerER_of_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.path_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Chart.network' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.kernel_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.lang_off_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.row_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.generic_subsequence_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Ramification.classify_of_genus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.SmallDegrees.quartic_from_galois' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.SmallDegrees.quintic_from_galois' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Alternating.Grid.pinned_jacobian_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Alternating.cost_of_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.OneRoot.Valued.Collision.orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Variation.Dyadic.rectangle_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Operator.Sweep.collision_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.BinomialLimit.form_I' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.DoubleLimit.family_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.RectangleRank.jacobian_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ER.MovingInput : Prop :=
+∀ (d : ℕ) (F : ℕ → ER.Poly),
+  ER.GenericFamily d F →
+    (∀ (i : ℕ),
+        MvPolynomial.totalDegree (ER.complexify (F i)) ≤ d ∧
+          ¬ER.ComplexSpecial (ER.complexify (F i)) ∧ ER.ComplexIndecomp (ER.complexify (F i))) →
+      ER.MovingRows d F ∨
+        (∀ (k : ℕ), 3 ≤ k → ER.MovingGrid d F (2 * k) (k ^ 2)) ∨
+          ∀ (k : ℕ), 3 ≤ k → ER.MovingGrid d F (ER.altP k) (ER.altM k)
+def ER.MovingGrid : ℕ → (ℕ → ER.Poly) → ℕ → ℕ → Prop :=
+fun d F p m =>
+  ∃ a b,
+    ∃ (_ : ER.Program.width a b = p), ∃ g t, ∀ (B : ℕ), ER.AtGeneric d F fun i => g.FormsAt (ER.orientation t (F i)) B
+def ER.Program.FormsAt : {a b m : ℕ} →
+  ER.Program a b m → ER.Poly → ℕ → (Fin (ER.Program.width a b) ⊕ Fin m → ℂ) → Prop :=
+fun {a b m} g G B v =>
+  ∀ (l r : Fin (ER.Program.width a b) → ℂ) (Z : Set (Fin (ER.Program.size a b m) → ℂ)),
+    UniformBombieriLang.DynamicalSetting.Irred (g.fiber G l r) Z →
+      UniformBombieriLang.UniformBounds.GeneralPosition.CutOutInWeight B Z →
+        Z.Nontrivial → ∀ z ∈ Z, g.project z = v → ER.HasCoordinateForms Z
+def ER.RowFormsAt : ER.Poly → (Fin 2 → ℂ) → Prop :=
+fun G v =>
+  ∀ (x y : ℤ),
+    ![↑x, ↑y] = v →
+      ∀ (P : MvPolynomial (Fin 2) ℂ),
+        Irreducible P → P ∣ ER.rowCollisionEquation G x y → ER.HasCoordinateForms {z | (MvPolynomial.eval z) P = 0}
+def ER.AtGeneric : {σ : Type} → ℕ → (ℕ → ER.Poly) → (ℕ → (σ → ℂ) → Prop) → Prop :=
+fun {σ} d F good =>
+  ∀ (U : Ultrafilter (ℕ × (σ → ℂ))),
+    ER.JointlyGeneric (ER.coefficients d ∘ F) U → ∃ᶠ (t : ℕ × (σ → ℂ)) in ↑U, good t.1 t.2
+def ER.JointlyGeneric : {ι σ : Type} → (ℕ → ι → ℂ) → Ultrafilter (ℕ × (σ → ℂ)) → Prop :=
+fun {ι σ} c U =>
+  Filter.Tendsto Prod.fst (↑U) Filter.atTop ∧
+    ∀ (Q : MvPolynomial σ (MvPolynomial ι ℂ)),
+      (∃ i, (MvPolynomial.map (MvPolynomial.eval (c i))) Q ≠ 0) →
+        ∀ᶠ (t : ℕ × (σ → ℂ)) in ↑U, (MvPolynomial.eval t.2) ((MvPolynomial.map (MvPolynomial.eval (c t.1))) Q) ≠ 0
+def ER.HasCoordinateForms : {N : ℕ} → Set (Fin N → ℂ) → Prop :=
+fun {N} Z => ∃ K x x_1 η, ER.IsCoordinateGeneric Z η ∧ ER.PluricanonicalData ↥(ER.coordinateField η)
+def ER.PluricanonicalData : (K : Type) → [inst : Field K] → [Algebra ℂ K] → Prop :=
+fun K [Field K] [Algebra ℂ K] =>
+  ∃ n z D m g,
+    IsTranscendenceBasis ℂ z ∧
+      (Matrix.of fun i j => (D i) (z j)) = 1 ∧
+        0 < m ∧
+          g ≠ 0 ∧
+            UniformBombieriLang.BirationalTypes.Regular D m g ∧
+              ∀ (i : Fin n), UniformBombieriLang.BirationalTypes.Regular D m (g * z i)
+ER.integerER_of_moving (u : UniformBombieriLang.Statement) (input : ER.MovingInput) : ER.IntegerER
+ER.Program.moving_field_test {a b m B d : ℕ} (g : ER.Program a b m) (G F : ℕ → ER.Poly) (hg : ER.GenericFamily d F) :
+  (ER.AtGeneric d F fun i => g.FormsAt (G i) B) ↔
+    ∀ (U : Ultrafilter (ER.JointlyGeneric.Index (ER.Program.Base a b m))),
+      Filter.Tendsto Prod.fst (↑U) Filter.atTop ∧
+          AlgebraicIndependent (↥(ER.JointlyGeneric.coefficientField (ER.coefficients d ∘ F) U))
+            (ER.JointlyGeneric.point U) →
+        ∀ (w : ER.JointlyGeneric.Index (ER.Program.Base a b m) → ER.Program.Incidence a b m B),
+          (∀ᶠ (t : ER.JointlyGeneric.Index (ER.Program.Base a b m)) in ↑U, g.Incident (G t.1) t.2 (w t)) →
+            ∃ᶠ (t : ER.JointlyGeneric.Index (ER.Program.Base a b m)) in ↑U, ER.HasCoordinateForms (w t).locus
+ER.Sharp.no_quadratic_constant :
+  ∃ F,
+    MvPolynomial.totalDegree F = 2 ∧
+      ¬ER.Special F ∧
+        ∀ (c : ℝ),
+          0 < c →
+            ∀ (R : ℕ),
+              ∃ A,
+                0 < A.card ∧ R ≤ A.card ∧ ↑(Finset.image (fun z => ER.table F z.1 z.2) (A ×ˢ A)).card < c * ↑A.card ^ 2
+'ER.integerER_of_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Program.moving_field_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Program.chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.uniform_avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.equations_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.eq_plane_curve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.rowGeometry_of_nonspecial_factor_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Indecomp.complexify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.nonspecial_complexify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.RectangleRank.nonseparated_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.Sharp.no_quadratic_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Local module dependencies of ER.fixedGeometry: [ER.VertexSystem,
+ ER.SeparatedInvariant,
+ ER.RowCollision,
+ ER.RowBasis,
+ ER.Ramification,
+ ER.SeparatedNoMove,
+ ER.DoubleGrid,
+ ER.AltRegular,
+ ER.LevelGenerators,
+ ER.RectStationary,
+ ER.SeparatedUniquePower,
+ ER.BinomialSlot,
+ ER.GenericBoundary,
+ ER.AltMinor,
+ ER.SeparatedRoot,
+ ER.HistoryTransport,
+ ER.SeparatedAdd,
+ ER.SeparatedValue,
+ ER.SeparatedSmallCases,
+ ER.AltPowers,
+ ER.AltRow,
+ ER.CrossOrder,
+ ER.SeparatedTransfer,
+ ER.VertexSpecialization,
+ ER.RelativeGT,
+ ER.RectLayout,
+ ER.DoubleSlot,
+ ER.PlaneLuroth,
+ ER.SeparatedOrbit,
+ ER.VertexProjection,
+ ER.RowInfinity,
+ ER.ChronoBlock,
+ ER.RectGeneric,
+ ER.PlaneIndependent,
+ ER.RowInterpolate,
+ ER.SeparatedFormII,
+ ER.SeparatedSingleton,
+ ER.RectProjection,
+ ER.AltLayout,
+ ER.TensorIndependent,
+ ER.RectSpecialization,
+ ER.GateFrame,
+ ER.Wiring,
+ ER.MovingGridGT,
+ ER.SeriesLift,
+ ER.SeparatedReduction,
+ ER.AltSchedule,
+ ER.TwistedVertex,
+ ER.FormIIPrepare,
+ ER.SeparatedNoValues,
+ ER.OneRoot,
+ ER.OneValuation,
+ ER.VertexNormalizer,
+ ER.VertexPerturb,
+ ER.ShapeGrid,
+ ER.RectPins,
+ ER.BinomialCharge,
+ ER.SeparatedDeficit,
+ ER.SeparatedMultiplicity,
+ ER.AbsoluteHistory,
+ ER.SeparatedRational,
+ ER.SeparatedLoss,
+ ER.SeparatedDisjoint,
+ ER.SeparatedFixed,
+ ER.SeparatedScalar,
+ ER.RectColumn,
+ ER.FormIGrid,
+ ER.GateSample,
+ ER.ChronoWeights,
+ ER.SeparatedClassification,
+ ER.SmallDegrees,
+ ER.RectDeformed,
+ ER.AltFamily,
+ ER.RectCharge,
+ ER.RowFinite,
+ ER.RowTransfer,
+ ER.SeparatedDenominator,
+ ER.Twisted,
+ ER.SeparatedBalanced,
+ ER.Families,
+ ER.SeparatedDescent,
+ ER.GeometryTools,
+ ER.SeparatedGalois,
+ ER.AltSlots,
+ ER.SeparatedProfile,
+ ER.ChargeForms,
+ ER.DoubleDeriv,
+ ER.RectRank,
+ ER.FormFrame,
+ ER.SeparatedLift,
+ ER.AltGeometry,
+ ER.SeparatedScale,
+ ER.PlaneLine,
+ ER.BoundaryGT,
+ ER.Alternating,
+ ER.VertexCharge,
+ ER.Variation,
+ ER.SeparatedDelta,
+ ER.CrossWeights,
+ ER.RowWitness,
+ ER.AltEstimate,
+ ER.PlaneClosed,
+ ER.FormIModel,
+ ER.DoubleSlope,
+ ER.SeparatedSmallTransfer,
+ ER.AltWeight,
+ ER.StrictAbsoluteGT,
+ ER.AltGate,
+ ER.SeparatedAffine,
+ ER.PinnedAdjoin,
+ ER.GenericCut,
+ ER.GeometryBranches,
+ ER.SeparatedDegree,
+ ER.RectWeights,
+ ER.BinomialDeriv,
+ ER.AltWiring,
+ ER.VertexGT,
+ ER.FixedGeometry,
+ ER.SeparatedQuintic,
+ ER.BinomialPolynomial,
+ ER.ResidueDet,
+ ER.SeparatedTransferPower,
+ ER.AltDifferential,
+ ER.RowPoint,
+ ER.SeparatedPair,
+ ER.SeriesPlace,
+ ER.TwistedProgram,
+ ER.SeparatedPointLift,
+ ER.GateCross,
+ ER.SlotResidue,
+ ER.ProgramVertex,
+ ER.RowJetBridge,
+ ER.Separated,
+ ER.CrossRows,
+ ER.PlaneTriple,
+ ER.SeparatedQuartic,
+ ER.SeparatedEigen,
+ ER.SweepDet,
+ ER.SeparatedPassing,
+ ER.RowJetOrder,
+ ER.LevelAlgebraic,
+ ER.SeparatedCount,
+ ER.PlanePull,
+ ER.TwistedOrder,
+ ER.SeparatedStrict,
+ ER.BinomialModel,
+ ER.CrossDet,
+ ER.AbsoluteGT,
+ ER.SeparatedMotion,
+ ER.Program,
+ ER.PivotOrder,
+ ER.RectPole,
+ ER.SeparatedUnique,
+ ER.RectLocator,
+ ER.ChronoFactor,
+ ER.GenericOrientation,
+ ER.AltTaylor,
+ ER.RowJet,
+ ER.SeparatedMoving,
+ ER.AffineFamily,
+ ER.SmoothPerturb,
+ ER.AltCenters,
+ ER.DiscreteOrder,
+ ER.RectHistory,
+ ER.ChronoRows,
+ ER.SeparatedExtraction,
+ ER.DoublePolynomial,
+ ER.SeparatedPowers,
+ ER.AltInternal,
+ ER.ChronoOrder,
+ ER.DoubleVariation,
+ ER.AltCost,
+ ER.AltRescale,
+ ER.DoubleModel,
+ ER.SeparatedSecond,
+ ER.MovingRowGT,
+ ER.GridCharge,
+ ER.TopPole,
+ ER.SeparatedSmallProfile,
+ ER.PlaneNormal,
+ ER.RegularTensor,
+ ER.SeparatedCopies,
+ ER.SlotDifferential,
+ ER.SeriesBoundary,
+ ER.FormIILimit,
+ ER.SlotPullback,
+ ER.RectComplement,
+ ER.PlaneRestrict,
+ ER.DoubleFactor,
+ ER.SeparatedTwoRoots,
+ ER.PartialCharge,
+ ER.FormIData,
+ ER.RectangleRank,
+ ER.SweepFrame,
+ ER.VertexDeformed,
+ ER.PlaneTransport,
+ ER.SeparatedConjugacy,
+ ER.FormILimit,
+ ER.SeparatedMixed,
+ ER.GeometricRows,
+ ER.RectReconstruct,
+ ER.CutDerivative,
+ ER.LevelAlgebraicity,
+ ER.SeparatedFlow,
+ ER.LogFrame,
+ ER.GenericPolynomial,
+ ER.RectBinomial,
+ ER.LogOrder,
+ ER.DoubleWeights,
+ ER.FormIPrepare,
+ ER.SeparatedRationalRoot,
+ ER.FormIIData,
+ ER.SeparatedFiberSep,
+ ER.SeparatedCriterion,
+ ER.AltInterior,
+ ER.LogSlope,
+ Statements.UniformBombieriLang,
+ ER.SeparatedDirections,
+ ER.SeparatedCritical,
+ ER.SeparatedIntegral,
+ ER.FormIIFamily,
+ ER.PlaneMatching,
+ ER.SeparatedKernel,
+ ER.Deformation,
+ ER.TensorSpecialize,
+ ER.AltValued,
+ ER.CutExchange,
+ ER.SeparatedConstant]
+Modules reached by ER.fixedGeometry: 228 of 331
+Local module dependencies of ER.NF.numberFieldER_of_moving: [ER.NF.Network,
+ ER.NF.Statement,
+ ER.Paths,
+ ER.NF.Moving,
+ ER.NF.ProgramSeeds,
+ ER.NF.Boundary,
+ ER.NF.Cover,
+ ER.NF.ProgramChart,
+ ER.NF.RowForms,
+ ER.NF.Histories,
+ ER.NF.Families,
+ ER.NF.Transpose,
+ ER.NF.Rows,
+ ER.Descent,
+ ER.RowForms,
+ ER.Dominates,
+ ER.NF.Uniform,
+ ER.NF.Reduction,
+ ER.Families,
+ ER.Alternating,
+ ER.NF.RowLang,
+ ER.Routing,
+ ER.Prefix,
+ ER.Asymptotic,
+ ER.PlaneCurve,
+ ER.Generic,
+ ER.NF.Chart,
+ ER.GenericOrientation,
+ ER.NF.Program,
+ ER.NF.Key,
+ ER.NF.Clean,
+ ER.UniformAvoid,
+ ER.NF.ProgramSlots,
+ ER.GenericPolynomial,
+ ER.Reduction,
+ ER.NF.ProgramEquations,
+ ER.Avoid,
+ Statements.UniformBombieriLang,
+ ER.NF.Outer,
+ ER.NF.Polynomial,
+ ER.Kernel,
+ ER.NF.Generic]
+Modules reached by ER.NF.numberFieldER_of_moving: 42 of 331
+Local module dependencies of ER.NF.movingInput_of_fixed: [ER.LimitGeneric,
+ ER.NF.Statement,
+ ER.NF.Moving,
+ ER.RelativeGT,
+ ER.NF.RowForms,
+ ER.MovingGridGT,
+ ER.NF.MovingGridGT,
+ ER.Spread,
+ ER.NF.Spread,
+ ER.NF.LimitHistory,
+ ER.Descent,
+ ER.Dominates,
+ ER.Families,
+ ER.GeometryTools,
+ ER.BoundaryGT,
+ ER.Alternating,
+ ER.GenericCut,
+ ER.NF.RowLocus,
+ ER.FixedGeometry,
+ ER.NF.GeometricModel,
+ ER.LevelAlgebraic,
+ ER.NF.LimitRow,
+ ER.NF.MovingRowGT,
+ ER.Program,
+ ER.NF.ParameterField,
+ ER.GenericField,
+ ER.GenericOrientation,
+ ER.NF.Fixed,
+ ER.NF.Program,
+ ER.MovingRowGT,
+ ER.UniformAvoid,
+ ER.EquationsList,
+ ER.LimitHistory,
+ ER.GenericPolynomial,
+ Statements.UniformBombieriLang,
+ ER.RowLocus,
+ ER.NF.Generic,
+ ER.CutExchange]
+Modules reached by ER.NF.movingInput_of_fixed: 38 of 331

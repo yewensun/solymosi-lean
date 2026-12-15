@@ -1,0 +1,945 @@
+% !TeX program = pdflatex
+% Standalone research draft. Run pdfLaTeX twice.
+\documentclass[11pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathtools,amssymb,newtxtext,newtxmath}
+\usepackage[centering,width=155mm,height=239mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{inputthm}[thm]{Arithmetic input}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathbb A}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dl}{\mathrm d\log}
+\newcommand{\im}{\operatorname{im}}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+\makeatletter
+\def\ps@articleheads{%
+  \let\@oddfoot\@empty\let\@evenfoot\@empty
+  \def\@oddhead{\small\hfil\textsc{Near-quadratic expansion on a single set}\hfil\llap{\thepage}}%
+  \let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{articleheads}
+\title{Near-quadratic polynomial expansion on a single set\\
+and sums of rational squares}
+\date{December 15, 2026}
+\thanks{Research draft developed with OpenAI Codex. The results in Section~1 have been verified in Lean 4.34.1. Section~7 describes the formal proof. This draft has not been peer reviewed.}
+\hypersetup{pdftitle={Near-quadratic polynomial expansion on a single set and sums of rational squares}}
+\begin{document}
+\begin{abstract}
+We give a proof of a near-quadratic strengthening of Solymosi's conjecture
+over the rationals using uniform Bombieri--Lang. Outside polynomials in
+a linear form or in a product of shifted powers, a polynomial of bounded
+degree takes \(\gg_\eps n^{2-\eps}\) values on \(A\times A\), uniformly
+over number fields of bounded degree. This implies Ruzsa's conjecture on
+sumsets of squares. For two independently chosen sets the proposed
+strengthening fails even for \(X^2+Y\) on integer inputs. We give examples
+with \(O(n^{7/4})\) values.
+\end{abstract}
+\maketitle
+
+\section{Statements and the two-set obstruction}
+
+Write \(F(A,B)=\{F(a,b):a\in A,\ b\in B\}\). Fix positive integers
+\(d,\ell\), a number field \(K\subset\C\) with \([K:\Q]\le\ell\), and
+\(\eps>0\). All sets below have size \(n\ge1\) unless specified otherwise.
+For \(F\in\C[X,Y]\) consider the two forms
+\begin{equation}\label{exception}
+             G(aX+bY),\qquad
+             G\big((X+a)^\alpha(Y+b)^\beta\big),
+\end{equation}
+where \(G\in\C[T]\), \(a,b\in\C\), and \(\alpha,\beta\) are positive
+integers. Constants and polynomials in just one variable are included.
+
+\begin{thm}\label{diag}
+If \(\deg F\le d\) and \(F\) has neither form in \eqref{exception}, then
+\begin{equation}\label{bound}
+                 |F(A,A)|\gg_{d,\ell,\eps}n^{2-\eps}
+                 \qquad (A\subset K).
+\end{equation}
+For \(F\in K[X,Y]\) the two forms can equivalently be tested over \(K\).
+\end{thm}
+
+For \(K=\Q\) this gives every exponent \(1+c\) with \(0<c<1\) in
+de Zeeuw's formulation \cite[Conjecture 4.7]{dZ}. Solymosi's original
+question \cite[Definition 1 and (2)]{Sol} allows two different sets and
+asks for a classification of linear-size images. The next result records
+which parts of our argument still give near-quadratic growth on two sets.
+
+\begin{thm}\label{two}
+Let \(A,B\subset K\) and let \(u,v\in\C[T]\) be nonconstant of degrees
+at most \(d\). Then
+\begin{align}
+ |u(A)+v(B)|&\gg_{d,\ell,\eps}n^{2-\eps}
+        &&\text{if both degrees are at least two}, \label{add}\\
+ |u(A)v(B)|&\gg_{d,\ell,\eps}n^{2-\eps}
+        &&\text{if one factor has at least two distinct roots}.\label{prod}
+\end{align}
+\end{thm}
+
+In particular, for \(E\) a set of \(n\) squares in \(K\), choosing one
+square root of each element and taking \(u=v=T^2\) gives
+\begin{equation}\label{ruzsa}
+                       |E+E|\gg_{\ell,\eps} n^{2-\eps}.
+\end{equation}
+This includes Ruzsa's conjecture for integer squares
+\cite[Conjecture 5]{CG}. The same bound holds for \(|E-E|\) by changing
+the sign of \(v\). These are bounds for the sizes of the images. A bound
+of \(O_\eps(n^{2+\eps})\) for the additive energy is a separate question.
+
+\begin{prop}\label{example}
+For the fixed polynomial \(F=X^2+Y\), there exist arbitrarily large
+\(n\) and sets \(A,B\subset\Z\) of size \(n\) with
+\(|F(A,B)|\ll n^{7/4}\). This \(F\) has neither form in \eqref{exception}.
+\end{prop}
+
+\begin{proof}
+For an integer \(D\ge2\) take the reduced fractions
+\(R=\{a/q:1\le a\le q\le D,\ \gcd(a,q)=1\}\). Set
+\[
+ A_0=\{0,\ldots,D^2-1\}+R,\quad n=|A_0|,\quad B_0=\{1,\ldots,n\}.
+\]
+At most \(D^2\sum_{j\ge2}j^{-2}<3D^2/4\) pairs in \(\{1,\ldots,D\}^2\)
+are not coprime. By symmetry \(|R|\ge D^2/8\). Since \(R\subset(0,1]\),
+the translates are disjoint and \(D^4/8\le n=D^2|R|\le D^4\).
+All values \(x^2+y\) lie in \((0,D^4+n]\). For a fixed denominator \(q\)
+of \(x\), their fractional parts have at most \(q^2\) possibilities. Thus
+\[
+      |F(A_0,B_0)|\le (D^4+n+1)\sum_{q\le D}q^2
+                   \ll D^7\ll n^{7/4}.
+\]
+With \(L=\operatorname{lcm}(1,\ldots,D)\), take \(A=LA_0,\ B=L^2 B_0\).
+The image is multiplied by \(L^2\). Finally the ratio \(F_X/F_Y=2X\)
+is nonconstant, excluding a linear form, and the top part \(X^2\)
+is not a mixed monomial, excluding the second form.
+\end{proof}
+
+In contrast, Theorem~\ref{diag} applies to \(X^2+Y\) on \(A\times A\).
+Its proof uses the freedom to pass the second coordinate of one pair
+into the first coordinate of the next pair. Proposition~\ref{example}
+also explains why this does not conflict with the two-set
+Elekes--R\'onyai theorem \cite{Sun}, which excludes all polynomials
+\(G(u(X)+v(Y))\) and \(G(u(X)v(Y))\).
+
+We use the collision construction of \cite[\S\S2--4]{Sun}, based on
+conditional resampling in \cite{AAC}. Two features are useful here.
+The boundary is allowed to satisfy relations, and we estimate orders of
+differential forms by eliminating variables twice, in opposite orders.
+For products a separate construction reduces the boundary fiber to
+multiplicative equations on a layered graph. We include the reduction
+for general polynomials in Sections~5--6. The formal proof in Section~7
+uses the main theorem of \cite{Sun} for that step.
+
+\section{Uniformity and collisions}\label{sec:count}
+
+The geometric arguments are in characteristic zero. A variety is of
+general type if its smooth projective model has big canonical bundle.
+We use the following arithmetic theorem of Alp\"oge, Anonymous and
+Claude, in the form of \cite[\S2]{Sun}.
+
+\begin{inputthm}[Uniform Bombieri--Lang {\cite{UBL}}]\label{ubl}
+For fixed ambient dimension, equation degree bound and \(\ell\), there
+is \(M\) such that the \(K\)-coordinate points of any affine complex
+algebraic set of this complexity are covered by at most \(M\) irreducible
+closed subvarieties of it, each cut out in degrees at most \(M\).
+None of the positive-dimensional members is of general type.
+\end{inputthm}
+
+Here a \(K\)-coordinate point has all its coordinates in \(K\), even
+if the equations have complex coefficients. In the formal statement use
+\texttt{UniformPoints.PointBounds.Lang} with empty transcendence set.
+A positive-dimensional variety of general type dominates itself in that
+statement by taking the coordinate generators of its function field.
+Indeed, choose pluricanonical sections whose ratios contain a
+transcendence basis. At the center of any discrete valuation on a smooth
+projective model, a local frame of differentials expresses these sections
+as regular coefficients times a power of a local volume form, exactly
+the required determinant condition.
+
+\begin{lem}[Relative bound {\cite[\S2]{Sun}}]\label{relative}
+Let \(Y\subset S\times\A^a\) be integral and closed, dominant over an
+integral affine complex variety \(S\). Suppose every component of its
+geometric generic fiber is of general type. There is a proper closed
+\(Z\subsetneq Y\) such that, outside \(Z\), each fiber contains at most
+\(O_{Y,S,\ell}(1)\) points with the last \(a\) coordinates in \(K\).
+\end{lem}
+
+\begin{proof}
+We recall the argument, following also the principle of
+\cite[Lemma 2.3]{DW}. Apply Input~\ref{ubl} fiber by fiber. If the
+positive-dimensional covering varieties were dense in total, parameterize
+them by lists of bounded-degree equations (one may pad a basis of their
+span with zeros). In the closure of triples consisting of a base
+point, an equation list and a point on the corresponding variety, take
+a component dominating \(Y\). Let \(T\) be the closure of its projection
+to the first two entries. The chosen triples are dense on this component.
+
+Over \(k=\overline{\C(S)}\), and a finitely generated field \(L/k\)
+obtained by adjoining the generic list in a common overfield, the list
+defines a geometrically integral positive-dimensional reduced variety
+\(W\) contained in \(V_L\) for a geometric generic component \(V\) of
+\(Y/S\). The generic triple gives a point of \(W\) generic in \(V\)
+over \(k\). Indeed, containment and dimension can be tested on a dense
+open by constructibility. A splitting of the generic zero set into two
+proper closed sets would be defined over a finite extension of the
+parameter field and would persist on an open of a finite cover, contrary
+to the dense irreducible samples. Dominance over \(Y\) gives the
+genericity assertion.
+
+For clarity, take smooth projective models and resolve the rational
+map to get \(e:\widetilde W\to\widetilde V_L\), generically an immersion.
+The induced map to \(\widetilde V\) over \(k\) is dominant. Put
+\(b=\dim V,\ c=\dim W\). Pullback of absolute \(b\)-forms over \(k\)
+and passage to the quotient with \(c\) relative differentials gives a
+nonzero map
+\[
+ e^*\omega_{\widetilde V_L/L}\longrightarrow
+       \bigwedge^{b-c}\Omega^1_{L/k}\otimes_L\omega_{\widetilde W/L}.
+\]
+It is nonzero because the absolute rank is \(b\) and the relative rank
+is \(c\). Contract with an \(L\)-linear functional keeping the map
+nonzero. A generically immersive pluricanonical system on
+\(\widetilde V\) now restricts, by taking tensor powers of this map,
+to sections of full relative rank on \(\widetilde W\). Their ratios
+are unchanged. Hence \(W\) is of general type.
+
+This last conclusion persists on an open of a generically finite
+cover of \(T\). Indeed, spread out the smooth projective model,
+birational charts, sections and one nonzero differential minor, all
+defined over a finite extension of \(\C(T)\). Shrink so the model has
+smooth geometrically integral fibers, the charts and nonvanishing locus
+are nonempty, and the identities on the charts hold. For reduced zero
+sets one can spread generators of the radical and both ideal inclusions
+up to powers. On the dense irreducible samples the charts are then
+dense. This contradicts the choice of the covering varieties. Their
+positive-dimensional union is therefore contained in a proper closed
+set, and the remaining points are uniformly bounded.
+\end{proof}
+
+\subsection{The counting rule}
+A network begins with fresh variables, possibly introduced in stages.
+A gate takes two available variables and replaces them by two new
+ones with the same value of its polynomial \(h\). Each variable can be
+consumed only once. A variable belongs to a specified input set.
+A gate preserves the two sets of its input pair in the corresponding
+output slots. Variables from a common set can later be used in either
+position. We use \(m\) gates and \(P\) fresh variables, all consumed.
+The \(P\) fresh variables and the \(P\) final unused outputs form the
+boundary. The whole history has \(2m+P\) coordinates.
+
+\begin{lem}[Counting rule]\label{count}
+Suppose along a sequence with \(n\to\infty\) the input sets have sizes
+between \(c n\) and \(n\), for fixed \(c>0\), and each gate polynomial
+has bounded degree and image size at most \(n^{2-\eta}\) on its input
+pair of sets, with \(\eta>0\). Allow the coefficients to vary. Assume
+the following conditions for a fixed network.
+\begin{itemize}
+\item Over the geometric generic coefficients of the sequence the
+history is integral of dimension \(P+m\), with the fresh variables and
+one specified output per gate algebraically independent. We may work
+on a dense open chart containing all sampled histories.
+\item Over the closure of the boundary image every geometric generic
+fiber component is of general type. The histories on the chart can be
+recovered from the boundary and specified internal coordinates lying
+in \(K\), by a regular isomorphism onto a locally closed family.
+\item Away from at most \(O(1)\) exceptional levels, fixing the specified
+output of a gate leaves \(O(1)\) possibilities for the other output.
+Each exceptional level has \(O(n)\) input pairs.
+\end{itemize}
+Then \(m\eta/2\le P\).
+\end{lem}
+
+\begin{proof}
+After passing to a subsequence take a minimal Zariski closure \(T\)
+of the coefficient vectors. It is irreducible and each proper closed
+subset contains only finitely many sequence terms. This explains the
+generic coefficients in the statement. All algebraic conditions on
+degrees, decompositions of bounded degrees and numbers of distinct
+roots used below are constructible, so they persist at this generic
+point. We take the closure of the family over \(T\), keeping the unique
+component dominating \(T\), and shrink \(T\) to avoid the others.
+Apply Lemma~\ref{relative} to the closure in the indicated coordinates,
+with base the closure of the image of the coefficients and boundary.
+Taking closures does not change the generic birational types. We get a
+fixed proper closed exception in the history and a uniform bound on
+the number of histories per boundary outside it. In particular the
+boundary coordinates themselves may be complex.
+
+Choose fresh variables independently and uniformly. At each gate
+resample uniformly on the level of the current pair within its product
+of sets. The new pair has the uniform product distribution after
+averaging over the old one. All available variables thus remain
+independent and uniform at every step. The probability of seeing a
+level of size less than \(n^{\eta/2}\) at a gate is \(O(n^{-\eta/2})\),
+by summing over levels. The exceptional levels add \(O(1/n)\).
+On all other steps, conditionally on the past, each atom of the
+specified output has probability \(O(n^{-\eta/2})\).
+
+The fixed closed exception projects to a proper closed subset after
+taking closure in \(T\times\A^{P+m}\) in the free coordinates, by
+dimension. A nonzero polynomial cutting out a superset there remains
+nonzero in the free coordinates for all sufficiently late terms.
+Its vanishing has probability \(o(1)\). Induct on the last free
+coordinate in sampling order, first excluding the vanishing of the
+leading coefficient and then using the conditional atom bound and the
+univariate root bound. The finitely many bad-step events cost \(o(1)\)
+in total.
+
+Consequently a set of histories of probability \(1-o(1)\) has at most
+\(O(n^{2P})\) members, while each has probability at most
+\(c^{-P}n^{-P-m\eta/2}\). This yields the assertion.
+\end{proof}
+
+\subsection{Two geometric conventions}
+If all gate polynomials have geometrically integral generic levels,
+the full history with unrestricted variables is integral. Indeed, a
+nonconstant polynomial map \(\A^2\to\A^1\) is flat by torsion-freeness
+over a principal ideal domain. The current available coordinates are
+dominant onto their affine space, since outputs can copy inputs.
+The next level is therefore transcendental over the constants. Flatness
+embeds the next ring into its localization over the previous fraction
+field, a domain by geometric integrality. At each step either output
+is transcendental over the previous history when the polynomial depends
+on both variables. This proves the first condition in Lemma~\ref{count}.
+The last condition follows by considering coefficients in the other
+variable. A nonzero coefficient of a positive power has boundedly many
+roots in the specified variable, and a nonconstant bivariate polynomial
+takes any fixed value on \(O_d(n)\) grid pairs.
+
+On a smooth complete-intersection chart with equations \(F_j=0\) we use
+the rational top form
+\[
+             \Omega=\frac{\bigwedge_z\dd z}{\bigwedge_j\dd F_j}.
+\]
+This denotes the residue, given up to sign by the wedge of free
+coordinate differentials divided by the Jacobian minor of the eliminated
+variables. We test a pluricanonical form \(\Psi\) on a smooth projective
+model over the boundary image. We only need prime divisors dominating
+that image. If \(\Psi\) is regular there and vanishes at every pole of
+some functions generating a field of full relative transcendence degree,
+the geometric generic fiber components are of general type. Indeed,
+one high tensor power and its products by these functions are regular
+over a shrunk base, since only finitely many divisors need attention.
+Divide by the corresponding power of a base volume form and restrict
+to the smooth generic fiber. The section ratios give a generically
+finite map. The same argument works directly on each geometric generic
+component. These constructions may be made over \(\C\) by embedding the
+algebraic closure of a finitely generated field of definition into \(\C\).
+
+\section{Paths and two eliminations}\label{sec:paths}
+
+We describe the path construction of \cite[\S4]{Sun}. It will serve
+both for sums and for a degeneration in Section~\ref{sec:mixed}.
+Choose an even \(k\ge6\) and \(s=k+1\). In each block \(1\le j<k\)
+place \(s\) disjoint paths with vertex positions \(0,\ldots,k\), indexed
+by \(z\in\Z/s\Z\). The slot at position \(i\) is the ordered pair of
+vertices at \(i-1,i\). For
+\[
+     0\le j<k,\qquad 1\le i\le k,\qquad j\equiv i\pmod2
+\]
+pair slot \(i\) of path \((j,z)\) with slot \(i\) of \((j+1,z+i)\)
+by a gate. In blocks \(0,k\) each slot used is a separate one-edge
+path with the stated position labels. Two paths are paired at most
+once, since the shifts are distinct modulo \(s\).
+
+Process interfaces in increasing order of \(j\), taking inputs in block
+\(j\) and outputs in \(j+1\). At each interface its slots on either side
+are disjoint. Within a full path each interior vertex is produced once
+and used once. Endpoints are precisely the boundary, introduced when
+needed or retained as final outputs. Thus
+\begin{equation}\label{size}
+                m=k^2s/2,\qquad P=(2k-1)s .
+\end{equation}
+In particular \(m/P\) is arbitrarily large. The reverse order also
+defines a network with the same equations.
+
+\subsection{Orders of the residue}
+In this section the slot value is \(p_i(S)+q_i(T)\) on the two
+successive coordinates \(S,T\). The gate equations are differences
+of paired slot values. The two polynomials in each slot are nonconstant.
+Their sum has geometrically integral generic level by Stein's theorem
+\cite[\S1.1]{BDN}, since a nonlinear outer factor would force a common
+nonconstant factor of the two coprime partial derivatives.
+
+Let \(\nu\) be the order at a divisor dominating the boundary image,
+with the coefficients fixed. For each vertex variable \(z\) put
+\[
+ w_z=\begin{cases}
+      -\nu(z)&\text{if \(z\) has a pole},\\
+      -\nu(z-a)&\text{if its residue is a finite critical point \(a\)
+        of a polynomial applied to \(z\)},\\
+      0&\text{otherwise}.
+     \end{cases}
+\]
+Critical points here are taken over the algebraically closed coefficient
+field. Every endpoint has weight zero, since each individual boundary
+coordinate is transcendental before fixing the boundary. In a slot
+where \(p\) is applied to \(z\), put
+\[
+                      M_p(z)=w_z-\nu(p'(z)).
+\]
+At a pole this is \((\deg p) w_z\), and near \(a\) it is \(e w_z\) for
+\(e=\ord_a(p-p(a))\), including \(e=1\). In all other cases it is zero.
+
+\begin{lem}\label{elim}
+For the residue of the full history, with all vertices included,
+\begin{equation}\label{wedge}
+  2\nu(\Omega)\ \ge\
+   -2-2\sum_z w_z+
+   \sum_{\text{slots }(S,T)}
+      \max\{M_{p_i}(S),M_{q_i}(T)\}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+In forward order eliminate at each gate the output variable \(z\)
+maximizing \(M_p(z)\) in that output slot. The minor is triangular,
+with diagonal entries \(\pm p'(z)\). For the remaining variables the
+wedge of their differentials has order at least
+\(-1-\sum_{\rm free}w_z\). Indeed, for nonzero weights write
+\(\dd z=(z-a)\dl(z-a)\), taking \(a=0\) at poles. Logarithmic
+differentials have at worst one common simple pole in a wedge, since
+for a uniformizer \(\tau\) each is a multiple of \(\dd\tau/\tau\)
+plus a regular differential. Variables of weight zero are regular.
+After dividing by the minor the bound is
+\(-1-\sum_z w_z+\sum_{\rm eliminated} M_p(z)\).
+Reverse the network and repeat. Each slot was an output in exactly
+one of these orders. Adding the two inequalities proves \eqref{wedge}.
+\end{proof}
+
+For any polynomial \(p\) of degree at least two put
+\(L_p=p'/\rad(p')\), where the radical is the monic squarefree part.
+In either application below, each interior vertex has just one nonlinear polynomial
+\(p\) applied to it, possibly in both slots containing it. Then
+\begin{equation}\label{multiplier}
+                 \nu(L_p(z))\ge 2w_z-M_p(z).
+\end{equation}
+At infinity this uses \(\deg L_p\le\deg p-2\). At a critical residue
+\(a\) of index \(e\) we have
+\(\nu(L_p(z))=(e-2)\nu(z-a)\).
+
+\subsection{Two nonlinear summands}
+Give successive positions alternating types \(X,Y\) and use
+\(u(X)+v(Y)\) on every slot in the corresponding order, with both
+degrees at least two. Each interior vertex \(z\) sees the same
+polynomial \(p_z\) on both sides. Put \(M_z=M_{p_z}(z)\) and
+\(\Theta=\Omega^{\otimes2}\prod_{z\ {\rm interior}} L_{p_z}(z)\).
+By \eqref{wedge} and \eqref{multiplier},
+\[
+          \nu(\Theta)+2\ge
+            \frac12\sum_{\text{slots }(S,T)}|M_S-M_T|.
+\]
+This follows by writing the maximum as half the sum plus half the
+absolute difference. Each interior vertex occurs twice.
+
+Along a path the integer weights \(M_z\) start and end at zero, and
+each nonzero weight has absolute value at least two. A path containing
+one contributes at least two to the right side. If any coordinate has
+a pole, take its first occurrence along such a path. Its preceding
+coordinate is finite, so the slot value has a pole. The paired slot on
+another path must contain a pole as well. Thus the right side is at least
+four. If all weights are zero, the coordinates are finite and the slot
+derivatives are units, so the triangular residue formula gives regularity
+directly. This proves general type by the criterion in Section~\ref{sec:count}.
+It applies over the actual boundary image, allowing the relation from
+summing all gate equations.
+
+\subsection{One linear summand}\label{sec:one}
+Now use \(S+q_i(T)\) at every position, with \(\deg q_i\ge2\).
+Each interior vertex \(T\) occurs exactly once as the second member
+of a slot. Take
+\(\Theta=\Omega^{\otimes2}\prod_{\text{slots }(S,T)}L_{q_i}(T)\).
+Boundary multipliers have order zero. The linear polynomial in the
+first position has \(M=w_S\), and \eqref{wedge}--\eqref{multiplier}
+give
+\begin{equation}\label{D}
+       \nu(\Theta)+2\ge D,\qquad
+       D=\sum_{\text{slots }(S,T)}(w_S-M_{q_i}(T))_+ ,
+       \qquad x_+=\max(x,0).
+\end{equation}
+Indeed \(\sum_T w_T=\sum_z w_z\) over these slots. Each path with a
+positive weight contributes at least one at its last transition from
+positive to nonpositive weight. A path with a negative weight
+contributes at least two more at its first negative entry. These
+contributions add even on the same transition.
+
+If there is a pole, take the smallest position with a positive weight.
+The paired slot must also have positive second weight, since both first
+weights are nonpositive. If \(D\le2\), only these two paths have poles
+and there are no negative weights. At the slot immediately after a
+positive weight of largest position, both second coordinates are finite.
+The first coordinates must both have poles. This would pair the same
+two paths twice. Thus \(D\ge3\) whenever there is a pole. With no poles
+the presence of a negative weight gives \(D\ge2\), and if all weights
+vanish regularity follows by eliminating the linear variable in each
+output. This again proves general type.
+
+For \(aX+b+v(Y)\) with \(a\ne0\), take \(q_i=v/a\) after translating
+and scaling the values. All positions use the same set \(A\), since
+an interior vertex changes its role from second to first. This is the
+step unavailable for two arbitrary sets. In both applications all
+internal coordinates belong to \(K\) and we count the entire internal
+tuple in Lemma~\ref{relative}. In either case a
+failure of the desired estimate gives a sequence with image size at
+most \(n^{2-\eta}\) for some \(\eta>0\). Taking \(k\) in \eqref{size}
+large enough contradicts Lemma~\ref{count}. This proves \eqref{add}
+and the diagonal estimate for sums with precisely one nonlinear summand.
+
+\section{Products and a layered graph}\label{sec:product}
+
+Assume \(u\) has \(s_0\ge2\) distinct roots. Remove the roots of \(u\)
+from \(A\) and replace \(B\) by \(v(B)\setminus\{0\}\). For sufficiently
+large \(n\) both resulting sets have size \(\gg_d n\). We prove
+\eqref{prod} using gates with
+\[
+                       h(x,y)=u(x)y,\qquad u(x)y\ne0.
+\]
+The second set may now lie in \(\C\). We will only count internal
+\(x\)-coordinates arithmetically. Given the inputs and any \(x\)-output
+off the roots, the \(y\)-output is forced by
+\[
+              y_{\rm out}=y_{\rm in}u(x_{\rm in})/u(x_{\rm out}).
+\]
+The total history on this chart is therefore integral with exactly the
+free coordinates in Lemma~\ref{count}, even when \(u\) is a perfect power.
+
+\subsection{Construction and boundary}
+Take \(k\ge3\) layers with \(k\) vertices each. At each vertex put a
+chain of \(k\) gates with successive \(y\)-coordinates, starting with
+a fresh \(y\) and retaining the final \(y\). Use \(k^2\) paths of
+\(x\)-coordinates indexed by \((a,b)\in\{1,\ldots,k\}^2\). The path
+visits vertex \(a\) in each odd layer and vertex \(b\) in each even
+layer. At a vertex process the visiting paths in any fixed order,
+using each once in the chain. Process the layers in order. Thus
+\(m=k^3\), \(P=2k^2\). The internal \(x\)'s correspond to the edges
+\(e\) of a graph \(\Gamma\), directed towards the next layer.
+Consecutive layers form a complete bipartite graph with no parallel
+edges. This simplicity will matter for poles.
+
+Let \(V,E\) be the vertex and edge sets of \(\Gamma\). At vertex \(w\)
+multiply the gate equations along the chain. Put
+\begin{equation}\label{C}
+ C_w(x)=\frac{\prod_{e\ {\rm out\ of}\ w}u(x_e)}
+                {\prod_{e\ {\rm into}\ w}u(x_e)}
+       = c_w,\qquad
+ c_w=\frac{y_{\rm start}}{y_{\rm end}}\,
+     \frac{\prod_{\rm exterior\ inputs}u(x)}
+          {\prod_{\rm exterior\ outputs}u(x)} .
+\end{equation}
+The products on the left use only internal edges. Conversely the
+boundary and a solution of \eqref{C} recover all intermediate
+\(y\)'s by the recursion. This is an isomorphism on the indicated
+open chart. In particular, after fixing the boundary we need only
+the \(x_e\)'s in \(K\).
+
+The only relation on the \(c_w\)'s is \(\prod_w c_w=1\). Indeed, take
+arbitrary nonzero edge values \(t_e=u(x_e)\) off a spanning tree
+and solve uniquely for the remaining \(t_e\)'s by successively
+removing leaves. Each value lifts to an \(x_e\) over the algebraic
+closure. With exterior \(x\)'s and starting \(y\)'s fixed, the final
+\(y\)'s are equivalent to the \(c_w\)'s by \eqref{C}. In particular
+on the generic boundary
+\begin{equation}\label{cut}
+             \prod_{w\in J}c_w
+        \quad\text{is nonconstant over the coefficient field for }
+                  \varnothing\ne J\subsetneq V .
+\end{equation}
+
+\subsection{A form on every component}
+Pass to the algebraic closure of the generic boundary field. The
+equations on \(t_e\) give a torus translate of dimension
+\(|E|-|V|+1\) by the tree calculation. The equations \(u(x_e)=t_e\)
+give a finite flat cover, so every component dominates this translate.
+Each edge lies in a cycle, hence each \(t_e\) is nonconstant on it.
+The cover is generically \'etale. Write
+\[
+             R=\rad(u),\qquad W=R\,u'/u.
+\]
+The polynomial \(W\) has degree \(s_0-1\) and is nonzero at every
+root of \(u\), including the multiple roots. On a component take the
+rational top form
+\begin{equation}\label{omega-prod}
+     \omega=\frac{\bigwedge_{e\in E}(\dd x_e/R(x_e))}
+                    {\bigwedge_{w\ne w_0}\dl C_w}
+       =\pm\prod_{e\in T}\frac1{W(x_e)}
+                       \bigwedge_{e\notin T}\frac{\dd x_e}{R(x_e)} .
+\end{equation}
+Here \(w_0\) is fixed and \(T\) is any spanning tree. The quotient
+denotes a residue on \eqref{C}. The reduced incidence matrix on a
+tree has determinant \(\pm1\), by leaf removal, giving the equality.
+
+Consider a divisorial valuation \(\nu\) on a smooth projective model
+of this component. Delete edges where \(x_e\) specializes to a zero of
+\(W\). The remaining graph is connected. Otherwise multiply \eqref{C}
+over a component of the remaining graph. Every crossing edge specializes
+to a fixed nonzero finite value of \(u\), contradicting \eqref{cut}
+after taking residues, since the valuation is trivial on the boundary
+field. Choose \(T\) in the remaining graph.
+
+For a pole of \(x_e\) of order \(p_e\), the tree factor \(1/W(x_e)\)
+has order \((s_0-1)p_e\). Off the tree, the same contribution results
+by writing \(\dd x_e/R(x_e)=(x_e/R(x_e))\dl x_e\).
+Near a root \(a\) of \(u\), the off-tree factor is a unit times
+\(\dl(x_e-a)\). All other factors are regular. A wedge loses at most
+one order to logarithmic poles, giving
+\begin{equation}\label{prod-order}
+              \nu(\omega)\ \ge\
+          (s_0-1)\sum_e\max(0,-\nu(x_e))-1.
+\end{equation}
+
+To see that this suffices, the integers \(b_e=\nu(u(x_e))\) have
+zero divergence by \eqref{C}. Across every interface their sum is
+zero, by summing over all preceding layers. Negative entries occur
+precisely at poles. If there are none, every \(b_e=0\), so no root is
+approached and the form is regular directly. If there were just one
+negative entry, all other interfaces would be identically zero. On its
+interface the matrix \((b_e)\) would have zero row and column sums.
+Any positive entry would have to share both endpoints of the negative
+one, impossible since the graph is simple. There are therefore at
+least two poles whenever there is one. By \eqref{prod-order} the form
+then vanishes, even for \(s_0=2\).
+
+The functions \(x_e\) generate the component's function field, so it
+is of general type. Taking \(k>4/\eta\) in Lemma~\ref{count} proves
+\eqref{prod} and completes Theorem~\ref{two}.
+
+\section{A mixed factor of a reduced partial derivative}\label{sec:mixed}
+
+Call an irreducible polynomial mixed if it depends on both variables.
+For this section \(h(S,T)\) depends on both variables and has geometrically
+integral generic level. Suppose the numerator of \(h_T/h_S\) in lowest
+terms has a mixed factor. We give the diagonal version of the argument
+of \cite[\S4]{Sun}. Having a single input set allows us to use the same
+orientation at every step.
+
+\begin{prop}\label{mixed}
+With this hypothesis on the geometric generic \(h\), the path network
+with slot polynomial \(h(S,T)\) at every position has dominant boundary
+map and all geometric generic boundary components are of general type.
+\end{prop}
+
+\begin{proof}
+Let \(g\) be the mixed factor. If \(g\) divides both partials then \(h\)
+is constant on the curve \(g=0\), by vanishing of its differential
+in characteristic zero. Writing \(h-c=g^a b\), \(g\nmid b\), gives
+order \(a-1\) in both partials since neither partial of \(g\) is zero
+modulo \(g\). Thus our surviving factor has \(h_T=0\), \(h_S\ne0\)
+at a general point of the curve.
+
+Choose \(a_0\) transcendental over a finitely generated field of
+definition and then \(a_i\) with \(g(a_{i-1},a_i)=0\), for
+\(1\le i\le k\). Both coordinate maps of this curve are dominant, so
+each pair is generic and each \(a_i\) transcendental over that field.
+Set
+\[
+  r_i=\ord_{T=a_i}\big(h(a_{i-1},T)-h(a_{i-1},a_i)\big)\ge2,\qquad
+  w_k=1,\quad w_{i-1}=r_iw_i.
+\]
+The orders are finite since the first coordinate is generic. Replace
+each variable at position \(i\), endpoints included, by
+\(a_i+\lambda_i t^{w_i}z\). The lowest nonconstant terms of a slot
+at position \(i\) have weight \(w_{i-1}\) and are nonzero multiples
+of \(S\) and \(T^{r_i}\). Starting from \(\lambda_0=1\), choose the
+nonzero \(\lambda_i\) successively to equalize these two coefficients.
+Divide each gate difference by its common leading scalar and
+\(t^{w_{i-1}}\). At \(t=0\) the resulting equations are
+\begin{equation}\label{limit}
+                    A+U^{r_i}=B+V^{r_i}.
+\end{equation}
+Here \((A,U)\) and \((B,V)\) denote the paired slots. The special
+history is integral by the gate argument in Section~\ref{sec:count}.
+Section~\ref{sec:one} proves general type over its boundary image.
+
+\smallskip
+\noindent\emph{Full boundary rank.}
+We show that the \(m\) rows of the special Jacobian remain independent
+in the interior columns. Order the equations by position \(i\).
+Start with the first coordinates of the paths, including the separate
+one-edge paths. Each gate at position \(i\) introduces two coordinates
+on \(U^{r_i}-V^{r_i}=B-A\) with \(B-A\ne0\) generically. Indeed the
+preceding coordinates are independent starts or outputs of different
+earlier gates, since two paths are never paired twice. More explicitly,
+at each step the new curves are geometrically integral by Eisenstein
+at a simple zero of \(V^{r_i}+B-A\). Each new coordinate is
+transcendental over the previous field and different gates in the
+same position give independent curves. Monicity in \(U\) permits
+localization to the previous fraction field. This proves the induction.
+
+Make the gates vertices of a graph, with an edge for each shared
+interior coordinate. Forgetting the path index gives a graph covering
+of the rectangle of indices \((j,i)\), \(0\le j<k,\ 1\le i\le k\),
+\(j\equiv i\bmod 2\), with diagonal unit steps. Every admissible step
+lifts uniquely by the matching rule. The base is connected, since one
+can decrease \(j\) to zero and join consecutive even positions there
+by two steps. It contains the cycle
+\[
+                (0,2),\ (1,1),\ (2,2),\ (1,3),\ (0,2).
+\]
+Every covering component thus contains a simple cycle.
+
+In a nontrivial row dependence all multipliers on some connected
+component are nonzero, since both entries at each shared column
+are nonzero generically. Across a shared coordinate \(U\) at position
+\(i\), the ratio of successive multipliers equals
+\(\pm r_i U^{r_i-1}\) or its reciprocal. Multiply around a simple
+cycle and take the largest shared position occurring. This imposes
+a Laurent monomial relation on the new curves at that position over
+the field of previous positions, with a nonzero exponent on each
+used coordinate. On \(U^r-V^r=c\ne0\) no such nontrivial monomial
+is constant, by considering points with \(U=0\) and with \(V=0\).
+Independence of the curves gives a contradiction. This proves the
+full rank assertion, hence dominance over the entire boundary space
+for the special system.
+
+\smallskip
+\noindent\emph{Passage to the original equations.}
+Choose the transformed boundary algebraically independent over the
+field of definition of the deformation, now including the centers
+and scales. At a general point of a special component with this
+boundary the rank just proved makes the family smooth over the
+parameter line. That component occurs in the closure of a component
+dominating the line. For \(t\) transcendental over the deformation
+data and the chosen transformed boundary, the original boundary
+coordinates are still algebraically independent over the field with
+\(t\) adjoined. This proves dominance for the original equations.
+
+For the general-type assertion, compactify the dominating component
+projectively over the curve and resolve while preserving the smooth
+generic point of the chosen special component. Take Stein factorization
+and the germ of the resulting smooth curve at the point below this
+component. The family is projective with connected fibers and normal
+total space. Takayama's lower semicontinuity theorem
+\cite[Theorem 1.5(2) in the survey]{Tak} bounds each plurigenus of a
+general fiber below by that of the chosen special component on a smooth
+model. For each pluricanonical degree the general value equals the
+geometric generic value by cohomology and base change on the smooth
+open. Dimensions agree by full rank. Thus a geometric generic
+component has general type, and the invertible changes of coordinates
+identify it with a component for the original generic boundary after
+field extension. Since the original total history is integral, its
+geometric generic boundary components are conjugate. This proves the
+claim for every component.
+\end{proof}
+
+\section{Completing the diagonal theorem}
+
+We record a separation argument over an algebraically closed field
+of characteristic zero. It allows us to apply the preceding sections
+without any classification of low-genus curves.
+
+\begin{lem}\label{separate}
+If \(h\) depends on both variables and neither the numerator nor the
+denominator of \(h_X/h_Y\) in lowest terms has a mixed factor, then
+\(h=G(u(X)+v(Y))\) or \(h=G(u(X)v(Y))\) with nonconstant polynomials.
+\end{lem}
+
+\begin{proof}
+There are nonzero rational functions \(a(X),b(Y)\) such that
+\(D_X h=D_Y h\), where \(D_X=a(X)\partial_X\),
+\(D_Y=b(Y)\partial_Y\). Write \(h=\sum_{i=1}^r p_i(X)q_i(Y)\) with
+both lists linearly independent, by matrix rank factorization.
+The identity of derivatives implies that the two spans are invariant
+under their respective operators and the two matrices in these bases
+are transposes. Indeed project either factor of the tensor identity
+to the quotient by its span and use independence in the other factor.
+
+If the restrictions are nilpotent, each is nonzero since \(h\)
+depends on both variables. Its kernel consists of constants in the
+span. Taking a penultimate vector in a longest nilpotent chain and
+rescaling gives polynomials \(u,v\) with \(D_Xu=D_Yv=1\).
+Every rational function killed by a power of \(D_X\) is a polynomial
+in \(u\). Induct on the power, integrate the polynomial in \(u\)
+representing its derivative, and subtract. The difference lies in the
+kernel of \(D_X\) on the rational function field, hence is constant. Similarly on the other side, we get
+\(h=H(u,v)\) with \(H_1=H_2\) for the two partials, which is the
+additive case.
+
+Otherwise let \(p\) be an eigenpolynomial of nonzero eigenvalue
+\(\lambda\) and degree \(j\). Then \(a=\lambda p/p'\) has leading
+behavior \((\lambda/j)X\) at infinity. On the invariant span the
+operator preserves the degree filtration and acts on each nonzero
+graded piece of degree \(i\) by \(\lambda i/j\). These pieces have
+dimension one and the eigenvalues are distinct. In an eigenbasis
+and the corresponding dual basis in the other span, \(h\) is a sum of
+products of eigenpolynomials with matching eigenvalues.
+For two nonconstant pairs with \(X\)-degrees \(i,j\), logarithmic
+differentiation in both variables shows that the \(j\)-th power of
+the first product is proportional to the \(i\)-th power of the second.
+Their factor exponent vectors therefore lie on a common ray.
+The primitive integral vector on this ray defines a product \(u(X)v(Y)\)
+whose powers, up to scalars, give every term, including the constant
+term if present.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{diag}]
+Remove successive nonlinear outer polynomials to write \(F=P(h)\)
+with \(h\) indecomposable. Each value of \(P\) has at most \(\deg P\)
+preimages. Thus any sequence contradicting \eqref{bound} gives one for
+\(h\) with image at most \(n^{2-\eta}\), say \(\eta=\eps/2\), after
+discarding finitely many terms. We may assume \(0<\eps<1\).
+Indecomposability gives geometrically integral generic level by
+Stein's theorem. Both variables occur.
+
+Pass to generic coefficients as in Lemma~\ref{count}. If a mixed
+factor survives in the reduced ratio of partials, transpose if needed
+and apply Proposition~\ref{mixed} and Lemma~\ref{count}, with \(k\)
+large in \eqref{size}. Here all internal coordinates lie in \(K\).
+Otherwise Lemma~\ref{separate} applies. The corresponding form persists
+on a nonempty open of the coefficient locus by constructibility, since
+all constituent degrees are bounded by \(d\). Thus we may use such a
+representation on the sequence itself. In the additive case at least
+one summand is nonlinear, and Section~\ref{sec:paths} gives the desired
+bound. In the product case at least one factor has two distinct roots,
+since over an algebraically closed field a nonconstant polynomial
+with just one root is a scalar times a shifted power. Now apply
+Section~\ref{sec:product}. Removing any further outer polynomial again
+costs only a bounded factor. This proves \eqref{bound}.
+
+Finally suppose \(F\in K[X,Y]\) depends on both variables. In the
+linear-form case \(F_X/F_Y=a/b\) is a constant in \(K\), so after
+normalization \(F=G_0((a/b)X+Y)\) with \(G_0(T)=F(0,T)\).
+In the shifted-power case
+\[
+                  \frac{F_X}{F_Y}
+               =\frac{\alpha(Y+b)}{\beta(X+a)} .
+\]
+The unique pole in \(X\) and zero in \(Y\) give \(a,b\in K\), by
+uniqueness of the reduced fraction with monic denominator in \(X\).
+In the translated variables the coefficients of \(G\) are coefficients
+of distinct monomials of the translated \(F\), hence lie in \(K\).
+Constants and one-variable polynomials are immediate.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The accompanying Lean files prove the statements of Section~1.
+The file \texttt{Targets.lean} imports only Mathlib and spells out the
+quantifiers, including the choice of the constant before the polynomial
+and the number field. The main proof terms are in \texttt{Solymosi.lean}.
+The formal proof uses the arithmetic theorem \cite{UBL} through the
+checked proof of \texttt{w823025.w765667}. We describe its main
+differences from the argument above.
+
+\subsection{Reduction using Elekes--R\'onyai}
+For the step covered by Sections~5--6, the formal proof invokes the
+number-field theorem of \cite{Sun}, formalized as
+\texttt{ER.numberFieldER}. It gives \eqref{bound} directly unless
+\[
+       F=P(u(X)+v(Y))\qquad\text{or}\qquad F=P(u(X)v(Y)).
+\]
+We give the remaining reduction explicitly. By the exclusions in
+Theorem~\ref{diag} all three polynomials in either representation
+are nonconstant. Restriction to a general horizontal or vertical
+line gives
+\(\deg P\max(\deg u,\deg v)\le d\). Passing through \(P\) loses at most
+a factor of \(d\) in the image size.
+
+For a sum, two affine summands give the first excluded form.
+Two nonlinear summands are covered by \eqref{add}. In the remaining
+case interchange the variables if necessary and write \(u(X)=aX+b\)
+with \(a\ne0\). Subtracting \(b\) and dividing by \(a\) preserves
+cardinality, so Section~\ref{sec:paths} applies with \(q=v/a\).
+For a product, if each factor has a single distinct root then the
+multiplicative constants are absorbed into \(P\), giving the second
+excluded form. Otherwise apply \eqref{prod}. Taking the minimum of
+the resulting constants gives \eqref{bound} uniformly. The separate
+equivalences for the two exceptional families over \(K\) are proved
+in \texttt{Solymosi/Forms.lean}.
+
+\subsection{Counting and the separated cases}
+The formal argument tests general type on each field generated by a
+history with algebraically independent free coordinates. It uses the
+actual field generated by the boundary values. This formulation allows
+components to be treated separately. The uniformity argument of
+\texttt{Solymosi/Uniform.lean} passes to an irreducible coefficient
+locus along a generic subsequence and uses the network estimate of
+\cite{Sun}. For \(X+q(Y)\) the two orientations may be interchanged
+at successive gates since the two input sets coincide.
+
+For products the formal proof keeps the original \(y\)-coordinates in
+\(K\) and uses \(u(x)v(y)\) throughout. It applies the two eliminations
+to the same layered graph as in Section~\ref{sec:product}. For distinct
+roots \(\alpha,\beta\) of \(u\), the factor used in each slot of the
+squared residue is
+\[
+              \frac{u(x)v'(y)}{(x-\alpha)(x-\beta)}.
+\]
+The orders of the \(v'(y)\) factors cancel those from the vertical
+Jacobian along each chain, since the endpoint factors are units.
+Conservation of the orders of \(u(x)\) and \(v(y)\) gives the same
+two-pole conclusion as above. This argument requires no condition on
+the field generated by \(v(B)\). The complete calculation is in
+\texttt{Solymosi/ProductGT.lean} and its imports.
+
+The proof of Proposition~\ref{example} uses \(D!\) as a common
+denominator and chooses a subset of exactly \(D^4\) elements from
+\(8D^2\) disjoint translates. It gives the explicit upper bound
+\(65n^{7/4}\) for arbitrarily large \(n\). The Lean proofs of
+\eqref{ruzsa} and its difference-set analogue use one square root
+per element and hold over all number fields of the stated degree.
+
+
+\begin{thebibliography}{9}
+\bibitem{AAC}
+L.~Alp\"oge, Anonymous and Claude,
+\emph{Erd\H{o}s--Szemer\'edi}, Lean Project 03 (2026).
+\href{https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html}{Source archive},
+\nolinkurl{Arithmetic/project-03/src/P/M77800.lean}, lines 25--35.
+
+\bibitem{UBL}
+L.~Alp\"oge, Anonymous and Claude, \emph{Uniform Bombieri--Lang},
+Lean Project 04 (2026).
+\href{https://math.mit.edu/~drew/alpoge-anon-claude/project-04/logs/UniformBombieriLang.lean}{Statement file}
+and A.~V. Sutherland's
+\href{https://math.mit.edu/~drew/alpoge-anon-claude/project-04/index.html\#UniformBombieriLangProved}{verification report},
+declaration \texttt{w823025.w765667}.
+
+\bibitem{BDN}
+A.~Bodin, P.~D\`ebes and S.~Najib,
+\href{https://pro.univ-lille.fr/fileadmin/user_upload/pages_pros/pierre_debes/A46-BDN1IrredHyper.pdf}{\emph{Irreducibility of hypersurfaces}},
+Comm. Algebra \textbf{37} (2009), 1884--1900.
+
+\bibitem{CG}
+J.~Cilleruelo and A.~Granville,
+\href{https://arxiv.org/abs/math/0608109}{\emph{Lattice points on circles, squares in arithmetic progressions and sumsets of squares}},
+CRM Proc. Lecture Notes \textbf{43} (2007), 241--262.
+
+\bibitem{DW}
+M.~Davidson and T.~D. Wooley,
+\emph{Bombieri--Lang, Hypothesis \(K^*\), and Waring's problem},
+\href{https://hexagonmath.org/2612.01182v1}{Hexagon 2612.01182v1} (2026).
+
+\bibitem{dZ}
+F.~de Zeeuw, \emph{A survey of Elekes--R\'onyai-type problems},
+\href{https://arxiv.org/abs/1601.06404}{arXiv:1601.06404v2} (2016).
+
+\bibitem{Sol}
+J.~Solymosi, \emph{Expanding polynomials over the rationals},
+\href{https://arxiv.org/abs/1212.3365}{arXiv:1212.3365} (2012).
+
+\bibitem{Sun}
+Y.~Sun, \emph{Near-quadratic Elekes--R\'onyai expansion over number fields of bounded degree},
+\href{https://hexagonmath.org/2612.02292v2}{Hexagon 2612.02292v2} (2026).
+
+\bibitem{Tak}
+S.~Takayama, \emph{On the invariance and the lower semi-continuity
+of plurigenera of algebraic varieties}, J. Algebraic Geom. \textbf{16}
+(2007), 1--18. See also
+\href{https://www.mathsoc.jp/section/algebra/algsymp_past/algsymp08_files/takayama.pdf}{the author's 2008 survey, Theorem~1.5(2)}.
+\end{thebibliography}
+\end{document}

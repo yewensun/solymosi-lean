@@ -1,0 +1,69 @@
+Source check passed for 45 files including the independent targets and audit.
+[1/45] Solymosi.DoubleSumChrono
+[2/45] Solymosi.CounterFractions
+[3/45] Solymosi.DoubleSumVariation
+[4/45] Solymosi.AddWeightsDefs
+[5/45] Solymosi.FlipSpec
+[6/45] Solymosi.Layers
+[7/45] Solymosi.FlipChart
+[8/45] Solymosi.LinearGTPoly
+[9/45] Solymosi.LinearGTVertex
+[10/45] Solymosi.Models
+[11/45] Solymosi.Statement
+[12/45] Solymosi.Trans
+[13/45] Targets
+[14/45] Solymosi.VertexBoundary
+[15/45] Solymosi.CounterPoly
+[16/45] Solymosi.CounterGrid
+[17/45] Solymosi.Clean
+[18/45] Solymosi.AddWeights
+[19/45] Solymosi.ModelBounds
+[20/45] Solymosi.ProductGTLocal
+[21/45] Solymosi.Descent
+[22/45] Solymosi.FlipGT
+[23/45] Solymosi.ProductModel
+[24/45] Solymosi.ReductionDegree
+[25/45] Solymosi.SumModel
+[26/45] Solymosi.Counter
+[27/45] Solymosi.FlipIncidence
+[28/45] Solymosi.DoubleSumLocal
+[29/45] Solymosi.Corollaries
+[30/45] Solymosi.ReductionCases
+[31/45] Solymosi.ProductGTFlow
+[32/45] Solymosi.LinearGTSlots
+[33/45] Solymosi.Forms
+[34/45] Solymosi.Uniform
+[35/45] Solymosi.DoubleSum
+[36/45] Solymosi.ProductGT
+[37/45] Solymosi.LinearGTLoss
+[38/45] Solymosi.FlipModel
+[39/45] Solymosi.Reduction
+[40/45] Solymosi.TwoSet
+[41/45] Solymosi.Flip
+[42/45] Solymosi.LinearGTGate
+[43/45] Solymosi.LinearGT
+[44/45] Solymosi
+[45/45] Audit
+'Solymosi.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.solymosi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.nonlinearSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.linearSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.numberField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.ruzsa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.integerRuzsa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.arbitrarily_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.all_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.violation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.no_two_set_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ER.elekes_ronyai' depends on axioms: [propext, Classical.choice, Quot.sound]
+'w823025.w765667' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.Counter.notExceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.linear_map_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solymosi.shifted_map_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
